@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="glass">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дизайн-превью · Системные виджеты</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --c-cpu:#4fc3f7; --c-ram:#69f0ae; --c-gpu:#b388ff; --c-swap:#ffab40;
+  --c-net:#22e5d2; --c-disk:#64b5f6; --c-warn:#ff5252; --c-clock:#ffd54f;
+  --mono:'JetBrains Mono','Cascadia Mono',Consolas,monospace;
+}
+/* ---------- ТЕМА GLASS ---------- */
+html[data-theme="glass"]{
+  --w-bg:rgba(17,21,31,.58);
+  --w-border:rgba(255,255,255,.12);
+  --w-radius:16px;
+  --w-blur:blur(22px) saturate(140%);
+  --w-shadow:0 10px 34px rgba(0,0,0,.35);
+  --tx:#e9efff;
+  --dim:rgba(233,239,255,.52);
+  --track:rgba(255,255,255,.10);
+  --dotglow:none;
+  --numglow:none;
+  --title-spacing:.06em;
+}
+html[data-theme="glass"] body{
+  background:
+    radial-gradient(1200px 700px at 15% 8%, #2b3560 0%, transparent 60%),
+    radial-gradient(1000px 800px at 85% 88%, #5a2a52 0%, transparent 55%),
+    radial-gradient(900px 600px at 70% 20%, #173a54 0%, transparent 60%),
+    #0b0e17;
+}
+/* ---------- ТЕМА NEON HUD ---------- */
+html[data-theme="neon"]{
+  --w-bg:rgba(4,12,9,.88);
+  --w-border:rgba(0,255,150,.30);
+  --w-radius:6px;
+  --w-blur:none;
+  --w-shadow:0 0 18px rgba(0,255,150,.10);
+  --tx:#d8ffe9;
+  --dim:rgba(158,230,190,.45);
+  --track:rgba(0,255,150,.10);
+  --dotglow:0 0 8px currentColor;
+  --numglow:0 0 9px currentColor;
+  --title-spacing:.18em;
+}
+html[data-theme="neon"] body{
+  background:
+    repeating-linear-gradient(0deg, rgba(0,255,150,.035) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, rgba(0,255,150,.035) 0 1px, transparent 1px 26px),
+    #04090b;
+}
+body{
+  margin:0; min-height:100vh; font-family:var(--mono); color:var(--tx);
+  transition:background .4s ease; -webkit-font-smoothing:antialiased;
+}
+/* ---------- Шапка страницы ---------- */
+header{max-width:1180px;margin:0 auto;padding:34px 24px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.04em}
+.hint{color:var(--dim);font-size:11.5px;margin:6px 0 0;max-width:660px;line-height:1.55}
+.theme-toggle{margin-left:auto;display:flex;gap:6px}
+.theme-toggle button{
+  font-family:var(--mono);font-size:11px;padding:8px 14px;border-radius:8px;
+  border:1px solid var(--w-border);background:var(--w-bg);color:var(--tx);
+  cursor:pointer;letter-spacing:.1em;transition:all .2s;
+}
+.theme-toggle button.active{color:var(--c-net);border-color:var(--c-net)}
+/* ---------- Секции ---------- */
+main{max-width:1180px;margin:0 auto;padding:0 24px 90px}
+section{margin-top:48px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.sec-badge{font-size:11px;font-weight:700;color:var(--c-net);border:1px solid var(--w-border);padding:3px 9px;border-radius:6px}
+.sec-head h2{font-size:14px;margin:0;letter-spacing:.04em}
+.sec-desc{color:var(--dim);font-size:11px;margin:0}
+.stage{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.note{color:var(--dim);font-size:11px;margin-top:14px;max-width:660px;line-height:1.55}
+/* ---------- Базовый виджет ---------- */
+.widget{
+  width:292px;padding:16px 16px 18px;position:relative;box-sizing:border-box;
+  background:var(--w-bg);border:1px solid var(--w-border);border-radius:var(--w-radius);
+  box-shadow:var(--w-shadow);color:var(--tx);font-family:var(--mono);font-size:12px;
+  -webkit-backdrop-filter:var(--w-blur);backdrop-filter:var(--w-blur);
+}
+html[data-theme="neon"] .widget::before{
+  content:'';position:absolute;top:-3px;left:-3px;width:12px;height:12px;
+  border-top:2px solid var(--c-net);border-left:2px solid var(--c-net);opacity:.7;
+}
+html[data-theme="neon"] .widget::after{
+  content:'';position:absolute;bottom:-3px;right:-3px;width:12px;height:12px;
+  border-bottom:2px solid var(--c-net);border-right:2px solid var(--c-net);opacity:.7;
+}
+.w-title{
+  display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:700;
+  letter-spacing:calc(.08em + var(--title-spacing));color:var(--dim);
+  margin-bottom:14px;text-transform:uppercase;
+}
+.dot{width:7px;height:7px;border-radius:50%;box-shadow:var(--dotglow);flex:none}
+.dot-cpu{background:var(--c-cpu);color:var(--c-cpu)}
+.dot-ram{background:var(--c-ram);color:var(--c-ram)}
+.dot-net{background:var(--c-net);color:var(--c-net)}
+.dot-disk{background:var(--c-disk);color:var(--c-disk)}
+.dim{color:var(--dim)}
+/* цветовые классы */
+.c-cpu{color:var(--c-cpu)} .c-ram{color:var(--c-ram)} .c-gpu{color:var(--c-gpu)}
+.c-swap{color:var(--c-swap)} .c-net{color:var(--c-net)} .c-disk{color:var(--c-disk)}
+.c-warn{color:var(--c-warn)} .c-clock{color:var(--c-clock)}
+.f-cpu{background:var(--c-cpu)} .f-ram{background:var(--c-ram)} .f-gpu{background:var(--c-gpu)}
+.f-swap{background:var(--c-swap)} .f-warn{background:var(--c-warn)}
+.st-cpu{stroke:var(--c-cpu)} .st-ram{stroke:var(--c-ram)} .st-gpu{stroke:var(--c-gpu)} .st-swap{stroke:var(--c-swap)}
+/* ---------- Кольца ---------- */
+.rings{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;justify-items:center;margin-bottom:14px}
+.rings.two{grid-template-columns:repeat(2,1fr);gap:14px 8px;justify-items:center}
+.ring-cell{display:flex;flex-direction:column;align-items:center}
+.ring-wrap{position:relative}
+.ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.ring-track{fill:none;stroke:var(--track);stroke-width:5}
+.ring-val{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .55s ease}
+.ring-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-shadow:var(--numglow)}
+.ring-name{margin-top:6px;font-size:9.5px;color:var(--dim);letter-spacing:.1em;text-align:center}
+/* ---------- Ядра ---------- */
+.cores{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.cores .lbl{font-size:9.5px;color:var(--dim);letter-spacing:.1em}
+.core-bars{display:flex;gap:3px;flex:1;align-items:flex-end;height:22px}
+.core-bar{flex:1;background:var(--c-cpu);border-radius:2px;opacity:.85;transition:height .5s ease;height:4%}
+/* ---------- Строки метрик + полосы ---------- */
+.mrow{margin-bottom:10px}
+.mrow:last-child{margin-bottom:0}
+.mr-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;font-size:11px}
+.mr-label{color:var(--dim);letter-spacing:.1em;font-size:10px}
+.mr-val{font-weight:700;text-shadow:var(--numglow)}
+.mr-val.big{font-size:14px}
+.bar{height:6px;border-radius:3px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;width:0%;transition:width .55s ease}
+/* ---------- Спарклайны ---------- */
+.spark{width:100%;height:30px;display:block;margin-top:2px}
+.spark polyline{fill:none;stroke:currentColor;stroke-width:1.6}
+.spark polygon{fill:currentColor}
+.spark-box{margin-top:2px}
+.spark-head{display:flex;justify-content:space-between;color:var(--dim);font-size:10px;letter-spacing:.08em;margin-bottom:3px}
+/* ---------- Сеть + время ---------- */
+.clock{font-size:30px;font-weight:700;line-height:1;letter-spacing:.02em;text-shadow:var(--numglow)}
+.clock .sec{font-size:16px;color:var(--dim);font-weight:400}
+.date{color:var(--dim);font-size:10.5px;margin-top:6px;letter-spacing:.14em;text-transform:uppercase}
+.upt{display:flex;justify-content:space-between;margin-top:10px;font-size:10px;color:var(--dim);letter-spacing:.1em}
+.upt b{font-weight:700}
+.divider{border-top:1px dashed var(--w-border);margin:12px 0}
+.netline{display:flex;justify-content:space-between;font-size:11px;margin-bottom:10px}
+.netline .dim{font-size:10.5px}
+.sig{color:var(--c-net)}
+.totals{font-size:10px;color:var(--dim);letter-spacing:.06em;margin-top:9px}
+.ips{font-size:10px;color:var(--dim);letter-spacing:.04em;margin-top:4px}
+/* ---------- Диски ---------- */
+.disk{margin-bottom:12px}
+.disk:last-child{margin-bottom:0}
+.disk-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;font-size:11px}
+.disk-name{font-weight:700}
+.disk-type{font-weight:400;font-size:10px;margin-left:4px}
+.disk-sub{display:flex;justify-content:space-between;color:var(--dim);font-size:10px;margin-top:4px;letter-spacing:.02em}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Дизайн-превью · Системные виджеты</h1>
+    <p class="hint">Данные — симуляция для наглядности. Переключай тему сверху. Ниже — четыре варианта подачи метрик (A–D) и полный комплект из трёх виджетов. Скажи, какой вариант и что поправить.</p>
+  </div>
+  <div class="theme-toggle">
+    <button data-tbtn="glass" class="active">GLASS</button>
+    <button data-tbtn="neon">NEON HUD</button>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="sec-head">
+      <span class="sec-badge">A</span>
+      <h2>Кольца + спарклайны</h2>
+      <span class="sec-desc">Круговые индикаторы, мини-бары по ядрам, живой график CPU за ~40 сек</span>
+    </div>
+    <div class="stage" id="st-a"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-badge">B</span>
+      <h2>Только полосы</h2>
+      <span class="sec-desc">Горизонтальные прогресс-полосы + цифры. Компактнее, больше воздуха</span>
+    </div>
+    <div class="stage" id="st-b"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-badge">C</span>
+      <h2>Только кольца</h2>
+      <span class="sec-desc">Крупные круговые индикаторы без графиков. Спокойно и наглядно</span>
+    </div>
+    <div class="stage" id="st-c"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-badge">D</span>
+      <h2>Цифры + спарклайны</h2>
+      <span class="sec-desc">Минимум графики: значения и живой график по каждой метрике</span>
+    </div>
+    <div class="stage" id="st-d"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="sec-badge">ALL</span>
+      <h2>Полный комплект</h2>
+      <span class="sec-desc">Сеть и диски выглядят одинаково во всех вариантах; «Система» подставит выбранный вариант</span>
+    </div>
+    <div class="stage" id="st-full"></div>
+    <p class="note">В приложении каждый виджет — отдельное окно: его можно таскать по столу, вкл/выкл из трея, позиция и тема запоминаются. Размеры здесь — реальные 1:1.</p>
+  </section>
+</main>
+
+<script>
+/* ============ СИМУЛЯЦИЯ ДАННЫХ ============ */
+const sim = {
+  cpu:34, ram:61, gpu:47, swap:22,
+  cores:[18,52,34,12,64,27,9,41],
+  down:2.4, up:0.31, downTot:3260, upTot:812,
+  ping:12, sig:82, uptime:3*3600+12*60,
+  disks:[
+    {n:'C:',t:'NVMe SSD', used:68, total:512,  r:12.0, w:4.0},
+    {n:'D:',t:'SATA SSD', used:41, total:1024, r:2.1,  w:0.9},
+    {n:'E:',t:'HDD',      used:87, total:2048, r:0.4,  w:0.1}
+  ]
+};
+const hist = {cpu:[],ram:[],gpu:[],swap:[],down:[],up:[]};
+const HN = 44;
+
+function walk(v,min,max,step){
+  v += (Math.random()-0.5)*2*step;
+  return Math.max(min,Math.min(max,v));
+}
+function stepSim(){
+  sim.cores = sim.cores.map(c=>walk(c,2,98,14));
+  sim.cpu = Math.max(3,Math.min(97, sim.cores.reduce((a,b)=>a+b,0)/sim.cores.length + (Math.random()*8-4)));
+  sim.ram  = walk(sim.ram, 30, 88, 1.6);
+  sim.swap = walk(sim.swap, 5, 60, 0.8);
+  sim.gpu  = walk(sim.gpu, 2, 95, 7);
+  sim.down = walk(sim.down, 0.1, 9, 0.9);
+  sim.up   = walk(sim.up, 0.02, 1.4, 0.12);
+  sim.downTot += sim.down*0.8; sim.upTot += sim.up*0.8;
+  sim.ping = Math.round(walk(sim.ping, 7, 46, 4));
+  sim.sig  = Math.round(walk(sim.sig, 55, 100, 3));
+  sim.disks[0].r = walk(sim.disks[0].r, 0, 40, 5);
+  sim.disks[0].w = walk(sim.disks[0].w, 0, 18, 3);
+  sim.disks[1].r = walk(sim.disks[1].r, 0, 12, 2);
+  sim.disks[1].w = walk(sim.disks[1].w, 0, 6, 1.2);
+  sim.uptime += 0.8;
+  for(const k of ['cpu','ram','gpu','swap','down','up']){ hist[k].push(sim[k]); if(hist[k].length>HN) hist[k].shift(); }
+}
+
+/* ============ ФОРМАТИРОВАНИЕ ============ */
+function fmtSpeed(mbs){
+  return mbs>=1 ? mbs.toFixed(2)+' МБ/с' : Math.round(mbs*1024)+' КБ/с';
+}
+function fmtSize(mb){
+  return mb>=1024 ? (mb/1024).toFixed(2)+' ГБ' : Math.round(mb)+' МБ';
+}
+function fmtUp(s){
+  const h=Math.floor(s/3600), m=Math.floor(s%3600/60);
+  return h+'ч '+String(m).padStart(2,'0')+'м';
+}
+const WD=['ВОСКРЕСЕНЬЕ','ПОНЕДЕЛЬНИК','ВТОРНИК','СРЕДА','ЧЕТВЕРГ','ПЯТНИЦА','СУББОТА'];
+const MN=['ЯНВАРЯ','ФЕВРАЛЯ','МАРТА','АПРЕЛЯ','МАЯ','ИЮНЯ','ИЮЛЯ','АВГУСТА','СЕНТЯБРЯ','ОКТЯБРЯ','НОЯБРЯ','ДЕКАБРЯ'];
+
+/* ============ ШАБЛОНЫ ============ */
+function ringCell(cls,label,r){
+  const c=(2*Math.PI*r).toFixed(2), S=r*2+8;
+  return `<div class="ring-cell">
+    <div class="ring-wrap" style="width:${S}px;height:${S}px">
+      <svg viewBox="0 0 ${S} ${S}">
+        <circle class="ring-track" cx="${r+4}" cy="${r+4}" r="${r}"/>
+        <circle class="ring-val st-${cls}" data-ring="${cls}" data-c="${c}" cx="${r+4}" cy="${r+4}" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c}"/>
+      </svg>
+      <span class="ring-num c-${cls}" data-ringnum="${cls}">—</span>
+    </div>
+    <div class="ring-name">${label}</div>
+  </div>`;
+}
+function barRow(cls,label){
+  return `<div class="mrow">
+    <div class="mr-head"><span class="mr-label">${label}</span><span class="mr-val c-${cls}" data-num="${cls}">—</span></div>
+    <div class="bar"><i class="f-${cls}" data-bar="${cls}"></i></div>
+  </div>`;
+}
+function numRow(cls,label){
+  return `<div class="mrow">
+    <div class="mr-head"><span class="mr-label">${label}</span><span class="mr-val big c-${cls}" data-num="${cls}">—</span></div>
+    <svg class="spark c-${cls}" viewBox="0 0 120 30" preserveAspectRatio="none">
+      <polygon data-sparkarea="${cls}" opacity=".12"/>
+      <polyline data-spark="${cls}" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>`;
+}
+function coresBlock(){
+  return `<div class="cores"><span class="lbl">ЯДРА</span><div class="core-bars">${'<div class="core-bar"></div>'.repeat(8)}</div></div>`;
+}
+function sparkBlock(cls,label){
+  return `<div class="spark-box">
+    <div class="spark-head"><span>${label}</span><span class="c-${cls}" data-num="${cls}">—</span></div>
+    <svg class="spark c-${cls}" viewBox="0 0 120 30" preserveAspectRatio="none">
+      <polygon data-sparkarea="${cls}" opacity=".12"/>
+      <polyline data-spark="${cls}" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>`;
+}
+function sysWidget(variant){
+  let body='';
+  if(variant==='rg'){
+    body = `<div class="rings">${ringCell('cpu','CPU',24)}${ringCell('ram','RAM',24)}${ringCell('gpu','GPU',24)}${ringCell('swap','SWAP',24)}</div>`
+         + coresBlock() + sparkBlock('cpu','CPU · ~40 СЕК');
+  } else if(variant==='bars'){
+    body = barRow('cpu','CPU') + barRow('ram','RAM') + barRow('gpu','GPU') + barRow('swap','SWAP') + coresBlock();
+  } else if(variant==='rings'){
+    body = `<div class="rings two">${ringCell('cpu','CPU',30)}${ringCell('ram','RAM',30)}${ringCell('gpu','GPU',30)}${ringCell('swap','SWAP',30)}</div>`;
+  } else if(variant==='nums'){
+    body = numRow('cpu','CPU') + numRow('ram','RAM') + numRow('gpu','GPU') + numRow('swap','SWAP');
+  }
+  return `<div class="widget"><div class="w-title"><span class="dot dot-cpu"></span>СИСТЕМА</div>${body}</div>`;
+}
+function netWidget(){
+  return `<div class="widget">
+    <div class="w-title"><span class="dot dot-net"></span>СЕТЬ · ВРЕМЯ</div>
+    <div class="clock"><span data-clock>—:—</span><span class="sec" data-clocksec>—</span></div>
+    <div class="date" data-date>—</div>
+    <div class="upt"><span>UPTIME</span><b class="c-clock" data-uptime>—</b></div>
+    <div class="divider"></div>
+    <div class="netline">
+      <span class="dim">Wi-Fi · Home_5G · <span class="sig" data-sig>▂▄▆</span> <span data-sigp>—</span></span>
+      <span class="c-net" data-ping>— ms</span>
+    </div>
+    ${sparkBlock('down','ЗАГРУЗКА')}
+    <div class="mrow" style="margin-top:10px">
+      <div class="mr-head"><span class="mr-label">ОТДАЧА</span><span class="mr-val c-net" data-uptxt>—</span></div>
+    </div>
+    <div class="totals">СЕССИЯ: ↓ <span data-downtot>—</span> · ↑ <span data-uptot>—</span></div>
+    <div class="ips">IP: 192.168.1.42 · WAN: 91.203.*.*</div>
+  </div>`;
+}
+function disksWidget(){
+  const rows = sim.disks.map((d,i)=>{
+    const warn = d.used>=85;
+    return `<div class="disk" data-idx="${i}">
+      <div class="disk-head">
+        <span class="disk-name">${d.n}<span class="disk-type dim">${d.t}</span></span>
+        <span class="${warn?'c-warn':''}" data-dpct>—</span>
+      </div>
+      <div class="bar"><i class="${warn?'f-warn':''}" data-dbar style="width:0%"></i></div>
+      <div class="disk-sub"><span data-dfree>—</span><span data-dio>—</span></div>
+    </div>`;
+  }).join('');
+  return `<div class="widget"><div class="w-title"><span class="dot dot-disk"></span>ДИСКИ</div>${rows}</div>`;
+}
+
+/* ============ РЕНДЕР ============ */
+document.getElementById('st-a').innerHTML   = sysWidget('rg');
+document.getElementById('st-b').innerHTML   = sysWidget('bars');
+document.getElementById('st-c').innerHTML   = sysWidget('rings');
+document.getElementById('st-d').innerHTML   = sysWidget('nums');
+document.getElementById('st-full').innerHTML = sysWidget('rg') + netWidget() + disksWidget();
+
+/* ============ ОБНОВЛЕНИЕ ============ */
+function setRings(){
+  for(const k of ['cpu','ram','gpu','swap']){
+    const v=sim[k];
+    document.querySelectorAll(`[data-ring="${k}"]`).forEach(el=>{
+      el.style.strokeDashoffset=(+el.dataset.c*(1-v/100)).toFixed(1);
+    });
+    document.querySelectorAll(`[data-ringnum="${k}"]`).forEach(el=>el.textContent=Math.round(v)+'%');
+  }
+}
+function setBars(){
+  for(const k of ['cpu','ram','gpu','swap']){
+    const v=sim[k];
+    document.querySelectorAll(`[data-bar="${k}"]`).forEach(el=>el.style.width=v+'%');
+    document.querySelectorAll(`[data-num="${k}"]`).forEach(el=>el.textContent=Math.round(v)+'%');
+  }
+}
+function setCores(){
+  document.querySelectorAll('.core-bars').forEach(box=>{
+    [...box.children].forEach((b,i)=>{ b.style.height=Math.max(4,sim.cores[i]||4)+'%'; });
+  });
+}
+function setSparks(){
+  for(const k in hist){
+    const h=hist[k]; if(h.length<2) continue;
+    const max=(k==='down'||k==='up') ? Math.max(...h)*1.15||1 : 100;
+    let pts='';
+    h.forEach((v,i)=>{ pts+=(i*(120/(h.length-1))).toFixed(1)+','+(27-(v/max)*25).toFixed(1)+' '; });
+    const area=pts+'120,30 0,30';
+    document.querySelectorAll(`[data-spark="${k}"]`).forEach(p=>p.setAttribute('points',pts.trim()));
+    document.querySelectorAll(`[data-sparkarea="${k}"]`).forEach(p=>p.setAttribute('points',area));
+  }
+}
+function setNet(){
+  const sigGlyphs=['▁','▂▄','▂▄▆','▂▄▆█'];
+  const lvl=sim.sig>85?3:sim.sig>65?2:sim.sig>40?1:0;
+  document.querySelectorAll('[data-downtxt2]').forEach(()=>{});
+  document.querySelectorAll('[data-num="down"]').forEach(el=>el.textContent='↓ '+fmtSpeed(sim.down));
+  document.querySelectorAll('[data-uptxt]').forEach(el=>el.textContent='↑ '+fmtSpeed(sim.up));
+  document.querySelectorAll('[data-downtot]').forEach(el=>el.textContent=fmtSize(sim.downTot));
+  document.querySelectorAll('[data-uptot]').forEach(el=>el.textContent=fmtSize(sim.upTot));
+  document.querySelectorAll('[data-ping]').forEach(el=>el.textContent=sim.ping+' ms');
+  document.querySelectorAll('[data-sig]').forEach(el=>el.textContent=sigGlyphs[lvl]);
+  document.querySelectorAll('[data-sigp]').forEach(el=>el.textContent=sim.sig+'%');
+  document.querySelectorAll('[data-uptime]').forEach(el=>el.textContent=fmtUp(sim.uptime));
+}
+function setDisks(){
+  document.querySelectorAll('.disk').forEach(el=>{
+    const i=+el.dataset.idx, d=sim.disks[i];
+    const free=(d.total*(100-d.used)/100);
+    el.querySelector('[data-dpct]').textContent=Math.round(d.used)+'%';
+    el.querySelector('[data-dbar]').style.width=d.used+'%';
+    el.querySelector('[data-dfree]').textContent='СВОБОДНО '+Math.round(free)+' / '+d.total+' ГБ';
+    el.querySelector('[data-dio]').textContent='R '+fmtSpeed(d.r)+' · W '+fmtSpeed(d.w);
+  });
+}
+function setClock(){
+  const n=new Date();
+  const hh=String(n.getHours()).padStart(2,'0'), mm=String(n.getMinutes()).padStart(2,'0');
+  document.querySelectorAll('[data-clock]').forEach(el=>el.textContent=hh+':'+mm);
+  document.querySelectorAll('[data-clocksec]').forEach(el=>el.textContent=':'+String(n.getSeconds()).padStart(2,'0'));
+  document.querySelectorAll('[data-date]').forEach(el=>el.textContent=WD[n.getDay()]+', '+n.getDate()+' '+MN[n.getMonth()]+' '+n.getFullYear());
+}
+
+/* предзаполнение истории */
+for(let i=0;i<HN;i++) stepSim();
+setRings();setBars();setCores();setSparks();setNet();setDisks();setClock();
+setInterval(()=>{ stepSim(); setRings();setBars();setCores();setSparks();setNet();setDisks(); }, 800);
+setInterval(setClock, 250);
+
+/* ============ ТЕМЫ ============ */
+document.querySelectorAll('[data-tbtn]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.documentElement.dataset.theme=b.dataset.tbtn;
+    document.querySelectorAll('[data-tbtn]').forEach(x=>x.classList.toggle('active',x===b));
+  });
+});
+</script>
+</body>
+</html>

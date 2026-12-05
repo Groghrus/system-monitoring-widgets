@@ -1,0 +1,334 @@
+/* Цвета метрик — общие для обеих тем */
+:root {
+  --c-cpu: #4fc3f7;
+  --c-ram: #69f0ae;
+  --c-gpu: #b388ff;
+  --c-swap: #ffab40;
+  --c-net: #22e5d2;
+  --c-disk: #64b5f6;
+  --c-warn: #ff5252;
+  --c-clock: #ffd54f;
+  --mono: "JetBrains Mono", "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  cursor: default;
+}
+
+body {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--tx);
+  -webkit-app-region: drag; /* всё окно таскается мышью */
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* ---------- Каркас виджета ---------- */
+.widget {
+  position: relative;
+  width: 100%; /* ширина = ширина окна (у «Дисков» окно шире) */
+  padding: 16px 16px 18px;
+  background: var(--w-bg);
+  border: 1px solid var(--w-border);
+  border-radius: var(--w-radius);
+  /* Ни box-shadow, ни backdrop-filter: на прозрачных окнах Electron в Windows
+     оба рисуют артефакты — тёмный квадрат по границам элемента вокруг скруглений */
+}
+
+.w-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: calc(0.08em + var(--title-spacing));
+  color: var(--dim);
+  margin-bottom: 14px;
+  text-transform: uppercase;
+}
+
+/* Кликабельный заголовок («СИСТЕМА» — открывает диспетчер задач) */
+.w-title.clickable {
+  -webkit-app-region: no-drag;
+  cursor: pointer;
+  padding: 4px 8px;
+  margin: -4px -8px 10px -8px;
+  border-radius: 6px;
+  transition: background 0.15s ease;
+}
+.w-title.clickable:hover {
+  background: rgba(128, 128, 128, 0.14);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: var(--dotglow);
+  flex: none;
+}
+.dot-cpu { background: var(--c-cpu); color: var(--c-cpu); }
+.dot-net { background: var(--c-net); color: var(--c-net); }
+.dot-disk { background: var(--c-disk); color: var(--c-disk); }
+
+.dim { color: var(--dim); }
+.c-cpu { color: var(--c-cpu); }
+.c-ram { color: var(--c-ram); }
+.c-gpu { color: var(--c-gpu); }
+.c-swap { color: var(--c-swap); }
+.c-net { color: var(--c-net); }
+.c-clock { color: var(--c-clock); }
+.c-warn { color: var(--c-warn); }
+
+.st-cpu { stroke: var(--c-cpu); }
+.st-ram { stroke: var(--c-ram); }
+.st-gpu { stroke: var(--c-gpu); }
+.st-swap { stroke: var(--c-swap); }
+
+/* ---------- Кольца ---------- */
+.rings {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  justify-items: center;
+  margin-bottom: 14px;
+}
+.ring-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ring-wrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+}
+.ring-wrap svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  display: block;
+}
+.ring-track {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 5;
+}
+.ring-val {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.55s ease;
+}
+.ring-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: var(--numglow);
+}
+.ring-name {
+  margin-top: 6px;
+  font-size: 9.5px;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+/* ---------- Ядра ---------- */
+.cores {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.cores .lbl {
+  font-size: 9.5px;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+}
+.core-bars {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+  align-items: flex-end;
+  height: 22px;
+}
+.core-bar {
+  flex: 1;
+  background: var(--c-cpu);
+  border-radius: 2px;
+  opacity: 0.85;
+  height: 3%;
+  transition: height 0.5s ease;
+}
+
+/* ---------- Полосы ---------- */
+.mrow { margin-bottom: 10px; }
+.mrow:last-child { margin-bottom: 0; }
+.mr-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+.mr-label {
+  color: var(--dim);
+  letter-spacing: 0.1em;
+  font-size: 10px;
+}
+.mr-val {
+  font-weight: 700;
+  text-shadow: var(--numglow);
+}
+.bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  width: 0%;
+  transition: width 0.55s ease;
+}
+.f-cpu { background: var(--c-cpu); }
+.f-ram { background: var(--c-ram); }
+.f-gpu { background: var(--c-gpu); }
+.f-swap { background: var(--c-swap); }
+.f-disk { background: var(--c-disk); }
+.f-warn { background: var(--c-warn); }
+
+/* ---------- Спарклайны ---------- */
+.spark {
+  width: 100%;
+  height: 30px;
+  display: block;
+  margin-top: 2px;
+}
+.spark-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.spark-area {
+  fill: currentColor;
+}
+.spark-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--dim);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  margin-bottom: 3px;
+}
+
+/* ---------- Сеть и время ---------- */
+.clock {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: var(--numglow);
+}
+.clock .sec {
+  font-size: 16px;
+  color: var(--dim);
+  font-weight: 400;
+}
+.date {
+  color: var(--dim);
+  font-size: 10.5px;
+  margin-top: 6px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.upt {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+}
+.upt b { font-weight: 700; }
+.divider {
+  border-top: 1px dashed var(--w-border);
+  margin: 12px 0;
+}
+.netline {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+.netline .dim { font-size: 10.5px; }
+.netline.up {
+  margin-bottom: 0;
+  margin-top: 10px;
+}
+.totals {
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.06em;
+  margin-top: 9px;
+}
+.ips {
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 0.04em;
+  margin-top: 4px;
+}
+
+/* ---------- Диски (кликабельные строки) ---------- */
+.disk {
+  -webkit-app-region: no-drag; /* клики работают, окно не таскается */
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin: 0 -6px 12px -6px;
+  transition: background 0.15s ease;
+}
+.disk:last-child { margin-bottom: 0; }
+.disk:hover { background: rgba(128, 128, 128, 0.14); }
+.disk-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+.disk-name { font-weight: 700; }
+.disk-type {
+  font-weight: 400;
+  font-size: 10px;
+  margin-left: 4px;
+}
+.disk-sub {
+  display: flex;
+  justify-content: space-between;
+  color: var(--dim);
+  font-size: 10px;
+  margin-top: 4px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}

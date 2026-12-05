@@ -1,0 +1,20 @@
+/* Тема Glass: полупрозрачное «стекло». Настоящее размытие рабочего стола —
+   только acrylic на Windows 11 (backgroundMaterial в главном процессе);
+   backdrop-filter в CSS не используется: на прозрачных окнах Electron он
+   рисует артефакт (тёмные квадратные углы вокруг скруглений). */
+html[data-theme="glass"] {
+  --w-bg: rgba(17, 21, 31, 0.62);
+  --w-border: rgba(255, 255, 255, 0.14);
+  --w-radius: 16px;
+  --tx: #e9efff;
+  --dim: rgba(233, 239, 255, 0.55);
+  --track: rgba(255, 255, 255, 0.1);
+  --dotglow: none;
+  --numglow: none;
+  --title-spacing: 0.06em;
+}
+
+/* Непрозрачный режим (переключатель «Прозрачный фон» в трее): плотная карточка */
+html[data-theme="glass"][data-solid="1"] {
+  --w-bg: #121623;
+}

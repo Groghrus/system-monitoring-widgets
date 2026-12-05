@@ -1,0 +1,32 @@
+appId: com.sysmon.widgets
+productName: SysMon Widgets
+publish:
+  provider: github
+  owner: Groghrus
+  repo: system-monitoring-widgets
+directories:
+  output: release
+icon: assets/tray-icon-256.png
+# русский UI: оставляем только русскую локаль Chromium
+electronLanguages:
+  - ru
+compression: maximum
+files:
+  - dist/**/*
+  - assets/**/*
+  - package.json
+win:
+  target:
+    - nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  shortcutName: SysMon Widgets
+linux:
+  target:
+    - deb
+    - AppImage
+  category: Utility
+  maintainer: Dmitriy <dmitriy@example.com>
+  synopsis: Desktop system monitoring widgets
+  description: Always-on-top desktop widgets with CPU, RAM, GPU, network and disk monitoring.

@@ -1,0 +1,31 @@
+/* Тема Ubuntu (Yaru): плоский стиль GNOME/libadwaita. Акцент — фирменный
+   оранжевый Ubuntu #E95420 на метрике сети, остальные метрики — палитра
+   GNOME. Шрифт Ubuntu Mono (родной на Ubuntu; на других ОС — фолбэк).
+   Без свечений — спокойный плоский стиль. */
+html[data-theme="ubuntu"] {
+  --w-bg: rgba(36, 36, 36, 0.88);
+  --w-border: rgba(255, 255, 255, 0.1);
+  --w-radius: 12px;
+  --tx: #f6f5f4;
+  --dim: rgba(246, 245, 244, 0.55);
+  --track: rgba(255, 255, 255, 0.1);
+  --dotglow: none;
+  --numglow: none;
+  --title-spacing: 0.06em;
+  --mono: "Ubuntu Mono", "JetBrains Mono", "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+
+  /* Палитра Yaru/GNOME вместо дефолтных цветов метрик */
+  --c-cpu: #3584e4; /* GNOME blue */
+  --c-ram: #33d17a; /* GNOME green */
+  --c-gpu: #c061cb; /* GNOME purple */
+  --c-swap: #e5a50a; /* GNOME yellow */
+  --c-net: #e95420; /* Ubuntu orange — фирменный акцент темы */
+  --c-disk: #62a0ea; /* GNOME light blue */
+  --c-warn: #e01b24; /* GNOME red */
+  --c-clock: #f6d32d; /* GNOME light yellow */
+}
+
+/* Непрозрачный режим: фон libadwaita dark */
+html[data-theme="ubuntu"][data-solid="1"] {
+  --w-bg: #242424;
+}

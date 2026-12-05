@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="glass">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="../common/theme-glass.css">
+  <link rel="stylesheet" href="../common/theme-neon.css">
+  <link rel="stylesheet" href="../common/theme-ubuntu.css">
+  <link rel="stylesheet" href="../common/base.css">
+</head>
+<body>
+  <div class="widget">
+    <div class="w-title clickable" title="Открыть Диспетчер задач"><span class="dot dot-cpu"></span>СИСТЕМА</div>
+
+    <div class="rings">
+      <div class="ring-cell">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 56 56">
+            <circle class="ring-track" cx="28" cy="28" r="24"></circle>
+            <circle class="ring-val st-cpu" data-ring="cpu" cx="28" cy="28" r="24"></circle>
+          </svg>
+          <span class="ring-num c-cpu" data-num="cpu">—</span>
+        </div>
+        <div class="ring-name">CPU</div>
+      </div>
+
+      <div class="ring-cell">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 56 56">
+            <circle class="ring-track" cx="28" cy="28" r="24"></circle>
+            <circle class="ring-val st-ram" data-ring="ram" cx="28" cy="28" r="24"></circle>
+          </svg>
+          <span class="ring-num c-ram" data-num="ram">—</span>
+        </div>
+        <div class="ring-name">RAM</div>
+      </div>
+
+      <div class="ring-cell" data-gpu-cell title="GPU">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 56 56">
+            <circle class="ring-track" cx="28" cy="28" r="24"></circle>
+            <circle class="ring-val st-gpu" data-ring="gpu" cx="28" cy="28" r="24"></circle>
+          </svg>
+          <span class="ring-num c-gpu" data-num="gpu">—</span>
+        </div>
+        <div class="ring-name">GPU</div>
+      </div>
+
+      <div class="ring-cell">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 56 56">
+            <circle class="ring-track" cx="28" cy="28" r="24"></circle>
+            <circle class="ring-val st-swap" data-ring="swap" cx="28" cy="28" r="24"></circle>
+          </svg>
+          <span class="ring-num c-swap" data-num="swap">—</span>
+        </div>
+        <div class="ring-name">SWAP</div>
+      </div>
+    </div>
+
+    <div class="cores">
+      <span class="lbl">ЯДРА</span>
+      <div class="core-bars" id="cores"></div>
+    </div>
+
+    <div class="spark-head">
+      <span>CPU · ~40 СЕК</span>
+      <span class="c-cpu" id="cpuNow">—</span>
+    </div>
+    <svg class="spark c-cpu" viewBox="0 0 120 30" preserveAspectRatio="none">
+      <polygon class="spark-area" opacity="0.12"></polygon>
+      <polyline class="spark-line" vector-effect="non-scaling-stroke"></polyline>
+    </svg>
+  </div>
+
+  <script src="system.js"></script>
+</body>
+</html>

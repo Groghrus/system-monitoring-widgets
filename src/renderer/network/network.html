@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="glass">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="../common/theme-glass.css">
+  <link rel="stylesheet" href="../common/theme-neon.css">
+  <link rel="stylesheet" href="../common/theme-ubuntu.css">
+  <link rel="stylesheet" href="../common/base.css">
+</head>
+<body>
+  <div class="widget">
+    <div class="w-title"><span class="dot dot-net"></span>СЕТЬ · ВРЕМЯ</div>
+
+    <div class="clock">
+      <span data-clock>—:—</span><span class="sec" data-clocksec></span>
+    </div>
+    <div class="date" data-date>—</div>
+    <div class="upt">
+      <span>UPTIME</span>
+      <b class="c-clock" data-uptime>—</b>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="netline">
+      <span class="dim" data-iface>—</span>
+      <span class="c-net" data-ping>PING — ms</span>
+    </div>
+
+    <div class="spark-head">
+      <span>ЗАГРУЗКА</span>
+      <span class="c-net" data-downtxt>↓ —</span>
+    </div>
+    <svg class="spark c-net" viewBox="0 0 120 30" preserveAspectRatio="none">
+      <polygon class="spark-area" opacity="0.12"></polygon>
+      <polyline class="spark-line" vector-effect="non-scaling-stroke"></polyline>
+    </svg>
+
+    <div class="netline up">
+      <span class="dim">ОТДАЧА</span>
+      <span class="c-net" data-uptxt>↑ —</span>
+    </div>
+
+    <div class="totals" data-totals>—</div>
+    <div class="ips" data-ips>—</div>
+    <div class="ips" data-wan>ВНЕШНИЙ IP: —</div>
+  </div>
+
+  <script src="network.js"></script>
+</body>
+</html>
