@@ -1,0 +1,13 @@
+abi <abi/4.0>,
+include <tunables/global>
+
+# Песочнице Chromium нужен unprivileged user namespace.
+# Начиная с Ubuntu 23.10 AppArmor запрещает userns для процессов без профиля,
+# поэтому Electron-приложения поставляют такой профиль вместе с пакетом
+# (то же делают VS Code, Discord, Slack).
+profile system-monitoring-widgets "/opt/SysMon Widgets/system-monitoring-widgets" flags=(unconfined) {
+  userns,
+
+  # Локальные переопределения, см. /etc/apparmor.d/local/README
+  include if exists <local/system-monitoring-widgets>
+}

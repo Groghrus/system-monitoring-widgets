@@ -29,6 +29,8 @@ if (!app.requestSingleInstanceLock()) {
 function setupUpdater(): void {
   if (!app.isPackaged) return;
 
+  // служебные логи electron-updater ("Checking for update" и т.п.) в консоль не пишем
+  autoUpdater.logger = null;
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
 
@@ -62,13 +64,19 @@ function setupUpdater(): void {
       });
   });
 
-  autoUpdater.on("error", (err) => {
+  // Репозиторий без опубликованных релизов — штатная ситуация, а не ошибка: не шумим в консоль
+  const logUpdaterError = (err: unknown): void => {
+    if (String(err).includes("No published versions on GitHub")) return;
     console.error("[updater]", err);
+  };
+
+  autoUpdater.on("error", (err) => {
+    logUpdaterError(err);
   });
 
   // не тормозим появление виджетов на старте
   setTimeout(() => {
-    void autoUpdater.checkForUpdates().catch((err) => console.error("[updater]", err));
+    void autoUpdater.checkForUpdates().catch(logUpdaterError);
   }, 10_000);
 }
 
