@@ -12,7 +12,10 @@
  * Что делает этот скрипт:
  * 1) кладёт в пакет AppArmor-профиль /etc/apparmor.d/system-monitoring-widgets
  *    с разрешением userns (штатный механизм Ubuntu, как у VS Code/Discord);
- * 2) дописывает в postinst перезагрузку профиля через apparmor_parser.
+ * 2) дописывает в postinst перезагрузку профиля через apparmor_parser;
+ * 3) пересобирает deb (xz -9) и синхронизирует release/latest-linux.yml —
+ *    electron-builder считает sha512/size ДО патча, и манифест автообновления
+ *    обязан соответствовать итоговому файлу, иначе обновление упадёт на проверке.
  *
  * Примечание: `chmod 4755` на chrome-sandbox тут НЕ нужен — запасная SUID-песочница
  * не работает из-за пробела в пути '/opt/SysMon Widgets/...': помощник Chromium
@@ -23,7 +26,8 @@
  * (по умолчанию — release/system-monitoring-widgets_0.1.0_amd64.deb)
  */
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -68,9 +72,36 @@ if (!script.includes(MARK)) {
 }
 
 // 3) собрать обратно; --root-owner-group держит владельцем всех файлов root:root
-console.log(`[patch-deb] собираю обратно (root:root)`);
-execFileSync("dpkg-deb", ["--root-owner-group", "-b", tmp, deb], { stdio: "inherit" });
+console.log(`[patch-deb] собираю обратно (root:root, xz -9)`);
+execFileSync("dpkg-deb", ["--root-owner-group", "-Zxz", "-z9", "-b", tmp, deb], { stdio: "inherit" });
 rmSync(tmp, { recursive: true, force: true });
+
+// 4) синхронизировать latest-linux.yml с итоговым deb (sha512/size)
+const yml = path.join(path.dirname(deb), "latest-linux.yml");
+if (existsSync(yml)) {
+  const debName = path.basename(deb);
+  const sha512 = createHash("sha512").update(readFileSync(deb)).digest("base64");
+  const size = statSync(deb).size;
+  const lines = readFileSync(yml, "utf8").split("\n");
+  let inDebEntry = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^ {2}- url: |^path: /.test(line)) {
+      inDebEntry = line.includes(debName);
+      continue;
+    }
+    if (inDebEntry && /^(\s*)sha512: /.test(line)) {
+      lines[i] = line.replace(/^(\s*)sha512: .*$/, `$1sha512: ${sha512}`);
+    } else if (inDebEntry && /^(\s*)size: /.test(line)) {
+      lines[i] = line.replace(/^(\s*)size: .*$/, `$1size: ${size}`);
+      inDebEntry = false;
+    }
+  }
+  writeFileSync(yml, lines.join("\n"));
+  console.log("[patch-deb] latest-linux.yml синхронизирован (sha512, size под итоговый deb)");
+} else {
+  console.warn("[patch-deb] latest-linux.yml не найден рядом с deb — пропускаю синхронизацию");
+}
 
 console.log(`[patch-deb] готово: ${deb}`);
 console.log("[patch-deb] проверка: dpkg-deb -c " + deb + " | grep apparmor");
